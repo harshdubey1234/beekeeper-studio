@@ -21,6 +21,15 @@ export function emptyResult(value: any) {
   return null
 }
 
+// Unix time is usually stored in seconds, sometimes in milliseconds. Read as milliseconds, any value
+// below this lands between 1970 and 1973, so smaller values are taken as seconds.
+const UNIX_SECONDS_LIMIT = 1e11
+
+export function unixTimeToISOString(value: number) {
+  const milliseconds = Math.abs(value) < UNIX_SECONDS_LIMIT ? value * 1000 : value
+  return new Date(milliseconds).toISOString()
+}
+
 export function buildFormatterWithTooltip(cellValue: string, tooltip: string, icon?: string) {
   if (!icon) {
     return `<div class="cell-link-wrapper" title="${escapeHtml(tooltip)}">${escapeHtml(cellValue)}</div>`
@@ -58,7 +67,7 @@ export default {
         _.isInteger(Number(cellValue))
       ) {
         try {
-          cellValue += ` (${new Date(Number(cellValue)).toISOString()} in unixtime)`
+          cellValue += ` (${unixTimeToISOString(Number(cellValue))} in unixtime)`
         } catch (e) {
           console.error(`${cellValue} cannot be converted to a date`)
         }
